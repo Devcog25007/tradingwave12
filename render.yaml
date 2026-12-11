@@ -1,0 +1,24 @@
+# Render Blueprint for the API demo (free plan). Data is SQLite on ephemeral disk: it resets on redeploy/restart.
+# For production use managed Postgres/Timescale (set DATABASE_URL) and TW_ENV=production.
+services:
+  - type: web
+    name: tradingwave-api
+    runtime: docker
+    dockerfilePath: services/api/Dockerfile
+    dockerContext: .
+    plan: free
+    region: singapore
+    healthCheckPath: /health
+    envVars:
+      - key: TW_ENV
+        value: demo
+      - key: DATABASE_URL
+        value: sqlite:////tmp/tradingwave.db
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATA_ENCRYPTION_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: https://devcog777.github.io,http://localhost:3000
+      - key: LIVE_TRADING_ENABLED
+        value: "false"

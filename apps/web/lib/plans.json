@@ -1,0 +1,134 @@
+{
+  "plans": [
+    {
+      "code": "free",
+      "name": "Free",
+      "rank": 0,
+      "tagline": "Learn the workflow and test ideas on synthetic data",
+      "prices": {
+        "INR": {
+          "month": 0,
+          "year": 0
+        },
+        "USD": {
+          "month": 0,
+          "year": 0
+        }
+      },
+      "limits": {
+        "strategies": 5,
+        "backtests_per_day": 10,
+        "paper_deployments": 1,
+        "ai_requests_per_day": 30,
+        "broker_accounts": 1
+      },
+      "highlights": [
+        "Visual, plain-English and code builders",
+        "Indian charge models in every backtest",
+        "Read-only Angel One account view",
+        "Community help centre"
+      ],
+      "trial_days": 0,
+      "contact_sales": false
+    },
+    {
+      "code": "pro",
+      "name": "Pro",
+      "rank": 1,
+      "tagline": "For active systematic traders",
+      "prices": {
+        "INR": {
+          "month": 99900,
+          "year": 999000
+        },
+        "USD": {
+          "month": 1400,
+          "year": 14000
+        }
+      },
+      "limits": {
+        "strategies": 25,
+        "backtests_per_day": 100,
+        "paper_deployments": 5,
+        "ai_requests_per_day": 200,
+        "broker_accounts": 2
+      },
+      "highlights": [
+        "Everything in Free",
+        "All WaveAI agents with higher quotas",
+        "Email support within 2 business days"
+      ],
+      "trial_days": 14,
+      "contact_sales": false
+    },
+    {
+      "code": "elite",
+      "name": "Elite",
+      "rank": 2,
+      "tagline": "For full-time traders running many systems",
+      "prices": {
+        "INR": {
+          "month": 249900,
+          "year": 2499000
+        },
+        "USD": {
+          "month": 3200,
+          "year": 32000
+        }
+      },
+      "limits": {
+        "strategies": 100,
+        "backtests_per_day": 500,
+        "paper_deployments": 20,
+        "ai_requests_per_day": 1000,
+        "broker_accounts": 5
+      },
+      "highlights": [
+        "Everything in Pro",
+        "Priority support within 4 business hours",
+        "Early access to new brokers"
+      ],
+      "trial_days": 14,
+      "contact_sales": false
+    },
+    {
+      "code": "institutional",
+      "name": "Institutional",
+      "rank": 3,
+      "tagline": "For prop desks, family offices and advisory teams",
+      "prices": {
+        "INR": {
+          "month": 1499900,
+          "year": 14999000
+        },
+        "USD": {
+          "month": 18900,
+          "year": 189000
+        }
+      },
+      "limits": {
+        "strategies": null,
+        "backtests_per_day": 5000,
+        "paper_deployments": 100,
+        "ai_requests_per_day": 5000,
+        "broker_accounts": 25
+      },
+      "highlights": [
+        "Everything in Elite",
+        "Dedicated account manager",
+        "Invoicing against purchase orders",
+        "Broker-hosted execution node (when live trading opens)"
+      ],
+      "trial_days": 0,
+      "contact_sales": true
+    }
+  ],
+  "features": {
+    "strategies": "Saved strategies",
+    "backtests_per_day": "Backtests per day",
+    "paper_deployments": "Running paper deployments",
+    "ai_requests_per_day": "WaveAI requests per day",
+    "broker_accounts": "Linked broker accounts"
+  },
+  "gst_rate_pct": 18
+}

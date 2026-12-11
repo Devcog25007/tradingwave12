@@ -1,0 +1,40 @@
+# Local stack: docker compose up --build  →  web http://localhost:3000, API http://localhost:8000/api/v1/docs
+services:
+  postgres:
+    image: timescale/timescaledb:latest-pg16
+    environment:
+      POSTGRES_USER: tradingwave
+      POSTGRES_PASSWORD: tradingwave
+      POSTGRES_DB: tradingwave
+    ports: ["5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tradingwave"]
+      interval: 5s
+      retries: 20
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+  api:
+    build: { context: ., dockerfile: services/api/Dockerfile }
+    environment:
+      TW_ENV: development
+      DATABASE_URL: postgresql+psycopg://tradingwave:tradingwave@postgres:5432/tradingwave
+      REDIS_URL: redis://redis:6379/0
+      CORS_ORIGINS: http://localhost:3000
+      LIVE_TRADING_ENABLED: "false"
+      # Set to the static egress IP registered with Angel One before any order egress (Phase 7):
+      BROKER_CLIENT_PUBLIC_IP: 127.0.0.1
+    ports: ["8000:8000"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_started }
+  web:
+    build:
+      context: apps/web
+      args:
+        NEXT_PUBLIC_API_URL: http://localhost:8000/api/v1
+    ports: ["3000:3000"]
+    depends_on: [api]
+volumes:
+  pgdata:
