@@ -31,6 +31,7 @@ from .modules.backtest.router import router as backtest_router
 from .modules.billing.router import router as billing_router
 from .modules.billing.service import seed_plans
 from .modules.brokers.router import router as brokers_router
+from .modules.execution.router import router as execution_router
 from .modules.identity.router import router as identity_router
 from .modules.market_data.router import router as market_data_router
 from .modules.paper.router import router as paper_router
@@ -52,7 +53,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         title="TradingWave API",
         version=__version__,
         description=(
-            "Market data is **synthetic**; broker accounts (Angel One) link **read-only**; live trading is **disabled** "
+            "Market data is **synthetic**; broker accounts (Angel One) link **read-only**; the execution engine "
+            "(OMS, risk, kill switch) runs against a **sandbox broker only**; real-broker trading is **disabled** "
             "(403) pending the regulatory gate; "
             "WaveAI agents use an LLM only when a provider key is configured server-side, otherwise rule-based; "
             "AI tools are read-only except confirmed drafts, backtests and paper deployments."
@@ -92,6 +94,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             "env": settings.env,
             "market_data": "synthetic",
             "live_trading": False,
+            "execution": "sandbox",
             "broker_accounts": "read-only",
             "ai": "llm" if ai_gateway.configured() else "rule-based",
         }
@@ -99,8 +102,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_api_route("/health", health, methods=["GET"], tags=["health"], include_in_schema=False)
     app.add_api_route(f"{settings.api_prefix}/health", health, methods=["GET"], tags=["health"])
 
-    for r in (identity_router, strategy_router, market_data_router, backtest_router, paper_router, brokers_router,
-              ai_router, billing_router, audit_router, admin_router):
+    for r in (identity_router, strategy_router, market_data_router, backtest_router, paper_router, execution_router,
+              brokers_router, ai_router, billing_router, audit_router, admin_router):
         app.include_router(r, prefix=settings.api_prefix)
     return app
 

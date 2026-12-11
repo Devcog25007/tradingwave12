@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { Activity, CreditCard, ScrollText, SlidersHorizontal, Users, Wrench } from "lucide-react";
+import { Activity, CreditCard, OctagonAlert, ScrollText, SlidersHorizontal, Users, Wrench } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAsync } from "@/lib/useAsync";
 import { money } from "@/lib/plans";
@@ -11,6 +11,7 @@ const sections = [
   { href: "/admin/billing", icon: CreditCard, t: "Subscriptions & billing", d: "MRR, plan mix, invoices, refunds" },
   { href: "/admin/config", icon: Wrench, t: "Brokers & APIs", d: "Adapters, gateway identity, payment and AI providers" },
   { href: "/admin/flags", icon: SlidersHorizontal, t: "Flags & settings", d: "Feature switches, grace period, refund control" },
+  { href: "/admin/risk", icon: OctagonAlert, t: "Risk & kill switch", d: "Risk ceilings, kill switches, maker-checker release" },
   { href: "/admin/system", icon: Activity, t: "System health", d: "Services, queues and job counters" },
   { href: "/admin/audit", icon: ScrollText, t: "Security & audit", d: "Sign-in activity, audit search, chain verification" },
 ];

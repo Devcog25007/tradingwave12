@@ -7,7 +7,7 @@ Frontend for TradingWave ("Trade Smarter. Automate Better."). App Router, React 
 |---|---|
 | `npm run dev` | Dev server on :3000 |
 | `npm run build` | Production build (`output: standalone`, used by the Dockerfile) |
-| `npm run build:pages` | Static export for GitHub Pages → `out/` with basePath `/tradingwave11`, trailing slashes, `.nojekyll` |
+| `npm run build:pages` | Static export for GitHub Pages → `out/` with basePath `/tradingwave12`, trailing slashes, `.nojekyll` |
 | `npm run lint` | ESLint (next/core-web-vitals + next/typescript) |
 | `npm run typecheck` | `tsc --noEmit` |
 

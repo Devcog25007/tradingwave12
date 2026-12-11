@@ -19,10 +19,10 @@ from ..backtest.models import BacktestRun
 from ..identity.models import Org, User
 from ..paper.models import PaperAccount, PaperDeployment
 from ..strategy.models import Strategy
-from . import billing, platform, security, system, users
+from . import billing, platform, risk, security, system, users
 
 router = APIRouter(prefix="/admin", tags=["admin"])
-for _sub in (users.router, billing.router, platform.router, system.router, security.router):
+for _sub in (users.router, billing.router, platform.router, system.router, security.router, risk.router):
     router.include_router(_sub)
 
 

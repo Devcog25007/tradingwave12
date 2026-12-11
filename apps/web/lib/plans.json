@@ -20,7 +20,8 @@
         "backtests_per_day": 10,
         "paper_deployments": 1,
         "ai_requests_per_day": 30,
-        "broker_accounts": 1
+        "broker_accounts": 1,
+        "live_deployments": 1
       },
       "highlights": [
         "Visual, plain-English and code builders",
@@ -51,7 +52,8 @@
         "backtests_per_day": 100,
         "paper_deployments": 5,
         "ai_requests_per_day": 200,
-        "broker_accounts": 2
+        "broker_accounts": 2,
+        "live_deployments": 3
       },
       "highlights": [
         "Everything in Free",
@@ -81,7 +83,8 @@
         "backtests_per_day": 500,
         "paper_deployments": 20,
         "ai_requests_per_day": 1000,
-        "broker_accounts": 5
+        "broker_accounts": 5,
+        "live_deployments": 10
       },
       "highlights": [
         "Everything in Pro",
@@ -111,7 +114,8 @@
         "backtests_per_day": 5000,
         "paper_deployments": 100,
         "ai_requests_per_day": 5000,
-        "broker_accounts": 25
+        "broker_accounts": 25,
+        "live_deployments": 50
       },
       "highlights": [
         "Everything in Elite",
@@ -128,7 +132,8 @@
     "backtests_per_day": "Backtests per day",
     "paper_deployments": "Running paper deployments",
     "ai_requests_per_day": "WaveAI requests per day",
-    "broker_accounts": "Linked broker accounts"
+    "broker_accounts": "Linked broker accounts",
+    "live_deployments": "Armed execution deployments"
   },
   "gst_rate_pct": 18
 }

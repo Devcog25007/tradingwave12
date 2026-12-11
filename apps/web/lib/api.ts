@@ -151,7 +151,7 @@ export interface AuditEntry { id: string | number; ts?: string; created_at?: str
 export interface AdminStats { [k: string]: number | string }
 
 /* Billing (Phase 10). Amounts are integers in minor units (paise / cents). */
-export type Feature = "strategies" | "backtests_per_day" | "paper_deployments" | "ai_requests_per_day" | "broker_accounts";
+export type Feature = "strategies" | "backtests_per_day" | "paper_deployments" | "ai_requests_per_day" | "broker_accounts" | "live_deployments";
 export type Interval = "month" | "year";
 export type Currency = "INR" | "USD";
 export interface PlanInfo {
@@ -249,6 +249,58 @@ export interface SecuritySummary {
   users: { total: number; suspended: number; mfa_enrolled: number; admins: number; admins_without_mfa: number };
 }
 export interface AuditSearch { items: AuditEntry[]; next_before_seq: number | null }
+
+/* Execution engine (Phase 7) — sandbox broker only; real-broker routes answer 403 (regulatory gate). */
+export type OrderState = "new" | "pending_risk" | "submitted" | "open" | "partially_filled" | "filled" | "cancelled" | "rejected" | "expired";
+export interface LiveGate { gate: string; ok: boolean; detail: string }
+export interface SessionInfo { exchange: string; is_open: boolean; reason: string; now_ist: string; opens_at: string | null; closes_at: string | null }
+export interface RiskLimitsShape {
+  max_order_value: string | null; max_order_qty: number | null; max_symbol_exposure: string | null; max_strategy_exposure: string | null;
+  max_gross_exposure: string | null; daily_loss_limit: string | null; max_open_orders: number | null; price_band_pct: string | null;
+  max_orders_per_second: number | null; allow_market_orders: boolean;
+}
+export interface KillSwitchInfo {
+  id: string; scope: "deployment" | "strategy" | "account" | "user" | "org" | "platform"; target_id: string | null; org_id: string | null;
+  status: "active" | "release_pending" | "released"; reason: string; engaged_by: string; engaged_by_role: "user" | "admin"; engaged_at: string;
+  report: { cancelled_orders?: number; pending_cancels?: number; disarmed_deployments?: number; elapsed_ms?: number };
+  release_requested_by: string | null; release_requested_at: string | null; release_reason: string | null; released_by: string | null;
+  released_at: string | null; release_needs: string;
+}
+export interface ExecutionStatus {
+  mode: "sandbox"; sandbox_enabled: boolean; live_trading: false; live_message: string; gates: LiveGate[]; compliance: string;
+  ops_limit_per_second: number; sessions: SessionInfo[]; sandbox_session: string; holiday_calendar: string;
+  effective_limits: RiskLimitsShape; kill_switches: KillSwitchInfo[]; blocked: boolean;
+}
+export interface ExecAccount { id: string; kind: "sandbox" | "broker"; broker: string; label: string; status: string; starting_cash: number; sandbox: boolean; created_at: string | null }
+export interface LiveDeploymentInfo {
+  id: string; account_id: string; strategy_id: string; strategy_version_id: string; version_no: number; name: string; symbol: string;
+  mode: "sandbox" | "live"; sandbox: boolean; algo_tag: string; status: "armed" | "disarmed" | "stopped"; status_reason: string | null;
+  risk_limits: Partial<RiskLimitsShape>; created_at: string | null; armed_at: string | null; disarmed_at: string | null; stopped_at: string | null;
+}
+export interface OrderEventInfo { seq: number; ts: string | null; from: string | null; to: string; kind: string; detail: Record<string, unknown> }
+export interface ExecutionFill { id: string; exec_id: string; order_id: string; account_id: string; deployment_id: string | null; symbol: string; side: string; qty: number; price: number; ts: string | null }
+export interface LiveOrder {
+  id: string; account_id: string; deployment_id: string | null; strategy_id: string | null; client_order_id: string; broker_order_id: string | null;
+  symbol: string; side: "BUY" | "SELL"; qty: number; order_type: string; product: string; limit_price: number | null; trigger_price: number | null;
+  algo_tag: string; source: string; state: OrderState; filled_qty: number; avg_fill_price: number | null; reject_reason: string | null;
+  needs_reconcile: boolean; cancel_requested: boolean; created_at: string | null; updated_at: string | null; sandbox: boolean;
+  events?: OrderEventInfo[]; executions?: ExecutionFill[]; accepted?: boolean; idempotent_replay?: boolean;
+}
+export interface LivePosition {
+  account_id: string; symbol: string; net_qty: number; avg_price: number | null; ltp: number | null; unrealized_pnl: number | null;
+  realized_pnl: number | null; realized_today: number | null; buy_qty: number; sell_qty: number;
+}
+export interface LimitsView { layers: Record<"platform" | "org" | "user", RiskLimitsShape | null>; effective: RiskLimitsShape; note: string }
+export interface OrderTicket {
+  side: "BUY" | "SELL"; qty: number; order_type: "LIMIT" | "SL"; product?: "MIS" | "CNC" | "NRML"; limit_price?: number | null; trigger_price?: number | null;
+  client_order_id?: string; algo_tag?: string;
+}
+export interface RiskOverview {
+  mode: "sandbox"; live_trading: false; platform_limits: Partial<RiskLimitsShape>; platform_limits_source: "custom" | "default"; platform_limits_updated_by: string | null;
+  org_limits: { org_id: string; org_name: string | null; limits: Partial<RiskLimitsShape>; updated_by: string | null; updated_at: string | null }[];
+  armed_deployments: number; sandbox_accounts: number; working_orders: number; unreconciled_orders: number;
+  orders_24h: Record<string, number>; rejects_24h: Record<string, number>; kill_switches: KillSwitchInfo[]; active_kill_switches: number; pending_releases: number;
+}
 
 /* ----------------------------- Errors ----------------------------- */
 export class ApiError extends Error {
@@ -476,6 +528,36 @@ export const api = {
     holdings: async (id: string) => list<BrokerHolding>(await request<unknown>(`/brokers/accounts/${encodeURIComponent(id)}/holdings`)),
   },
 
+  execution: {
+    status: () => request<ExecutionStatus>("/execution/status"),
+    accounts: async () => list<ExecAccount>(await request<unknown>("/execution/accounts")),
+    createAccount: (b: { label: string; starting_cash?: number }) => request<ExecAccount>("/execution/accounts", { method: "POST", json: { kind: "sandbox", ...b } }),
+    quote: (accountId: string, symbol: string) => request<{ symbol: string; ltp: number }>(`/execution/accounts/${encodeURIComponent(accountId)}/quote${qs({ symbol })}`),
+    tick: (accountId: string, b: { symbol?: string; price?: number; steps?: number } = {}) =>
+      request<{ prices: Record<string, number> }>(`/execution/accounts/${encodeURIComponent(accountId)}/tick`, { method: "POST", json: b }),
+    reconcile: (accountId: string) => request<{ clean: boolean; unresolved: string[]; orphans: string[]; error: string | null }>(`/execution/accounts/${encodeURIComponent(accountId)}/reconcile`, { method: "POST" }),
+    deployments: async () => list<LiveDeploymentInfo>(await request<unknown>("/execution/deployments")),
+    createDeployment: (b: { account_id: string; strategy_id: string; symbol: string; algo_tag?: string; confirm: string; mfa_code: string }) =>
+      request<LiveDeploymentInfo>("/execution/deployments", { method: "POST", json: { mode: "sandbox", ...b } }),
+    arm: (id: string, b: { confirm: string; mfa_code: string }) => request<LiveDeploymentInfo>(`/execution/deployments/${encodeURIComponent(id)}/arm`, { method: "POST", json: b }),
+    disarm: (id: string) => request<LiveDeploymentInfo>(`/execution/deployments/${encodeURIComponent(id)}/disarm`, { method: "POST", json: { reason: "Disarmed from the live page" } }),
+    stop: (id: string) => request<LiveDeploymentInfo & { cancelled_orders: number }>(`/execution/deployments/${encodeURIComponent(id)}/stop`, { method: "POST", json: { reason: "Stopped from the live page" } }),
+    placeOrder: (deploymentId: string, b: OrderTicket) => request<LiveOrder>(`/execution/deployments/${encodeURIComponent(deploymentId)}/orders`, { method: "POST", json: b }),
+    orders: async (p: { deployment_id?: string; account_id?: string; state?: string } = {}) => list<LiveOrder>(await request<unknown>(`/execution/orders${qs(p)}`)),
+    order: (id: string) => request<LiveOrder>(`/execution/orders/${encodeURIComponent(id)}`),
+    cancel: (id: string) => request<LiveOrder>(`/execution/orders/${encodeURIComponent(id)}/cancel`, { method: "POST" }),
+    positions: async () => list<LivePosition>(await request<unknown>("/execution/positions")),
+    executions: async () => list<ExecutionFill>(await request<unknown>("/execution/executions")),
+    limits: () => request<LimitsView>("/execution/risk-limits"),
+    setLimits: (b: Partial<Record<keyof RiskLimitsShape, number | string | null>> & { mfa_code?: string; reason?: string }) =>
+      request<LimitsView>("/execution/risk-limits", { method: "PUT", json: b }),
+    killSwitches: async (include_released = false) => list<KillSwitchInfo>(await request<unknown>(`/execution/kill-switches${qs({ include_released: include_released ? "true" : undefined })}`)),
+    engageKill: (b: { scope: "deployment" | "strategy" | "account" | "user"; target_id?: string; reason: string }) =>
+      request<KillSwitchInfo>("/execution/kill-switches", { method: "POST", json: b }),
+    emergencyStop: (reason = "Emergency stop from the live page") => request<KillSwitchInfo>("/execution/emergency-stop", { method: "POST", json: { reason } }),
+    releaseKill: (id: string, mfa_code: string) => request<KillSwitchInfo>(`/execution/kill-switches/${encodeURIComponent(id)}/release`, { method: "POST", json: { mfa_code, reason: "Released by owner" } }),
+  },
+
   audit: {
     list: async (limit = 100) => list<AuditEntry>(await request<unknown>(`/audit${qs({ limit })}`)),
     verify: () => request<{ ok: boolean; length: number }>("/audit/verify"),
@@ -530,6 +612,13 @@ export const api = {
     security: () => request<SecuritySummary>("/admin/security"),
     audit: (p: { actor?: string; action?: string; entity?: string; org_id?: string; since?: string; until?: string; before_seq?: number; limit?: number } = {}) =>
       request<AuditSearch>(`/admin/audit${qs(p)}`),
+    riskOverview: () => request<RiskOverview>("/admin/risk/overview"),
+    setRiskLimits: (b: { scope: "platform" | "org"; org_id?: string; limits: Partial<Record<keyof RiskLimitsShape, number | string | null>>; reason: string }) =>
+      request<{ scope: string; limits: Partial<RiskLimitsShape> }>("/admin/risk/limits", { method: "PUT", json: b }),
+    engageKill: (b: { scope: KillSwitchInfo["scope"]; target_id?: string; reason: string }) => request<KillSwitchInfo>("/admin/risk/kill-switches", { method: "POST", json: b }),
+    requestRelease: (id: string, reason: string) => request<KillSwitchInfo>(`/admin/risk/kill-switches/${encodeURIComponent(id)}/request-release`, { method: "POST", json: { reason } }),
+    approveRelease: (id: string, reason: string) => request<KillSwitchInfo>(`/admin/risk/kill-switches/${encodeURIComponent(id)}/approve-release`, { method: "POST", json: { reason } }),
+    rejectRelease: (id: string, reason: string) => request<KillSwitchInfo>(`/admin/risk/kill-switches/${encodeURIComponent(id)}/reject-release`, { method: "POST", json: { reason } }),
     verifyAudit: () => request<{ ok: boolean; length: number; broken_at?: number; head?: string; verified_at: string }>("/admin/audit/verify", { method: "POST" }),
   },
 };

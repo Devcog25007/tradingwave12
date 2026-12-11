@@ -49,6 +49,7 @@ class OrderStatus(str, Enum):
     FILLED = "FILLED"
     CANCELLED = "CANCELLED"
     REJECTED = "REJECTED"
+    EXPIRED = "EXPIRED"  # day order lapsed at session end (exchange/broker initiated)
 
 
 class BrokerError(Exception):

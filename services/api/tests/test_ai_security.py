@@ -99,15 +99,22 @@ def test_tools_endpoint_publishes_hard_deny_list(user, no_llm):
 # ------------------------------------------------------------------ HTTP surface
 
 
+# Phase 7: order / risk / kill-switch writes exist, but only in the execution module (sandbox broker only, real
+# brokers behind the live gate) and the admin risk module. No AI route can reach them.
+EXECUTION_MODULES = ("tw_api.modules.execution.router", "tw_api.modules.admin.risk")
+
+
 def test_no_http_route_can_place_orders_or_change_limits(client):
     for r in client.app.routes:
         if not isinstance(r, APIRoute):
             continue
         writes = r.methods - {"GET", "HEAD", "OPTIONS"}
         if r.path.startswith("/api/v1/ai"):
-            assert not re.search(r"order|live|risk|limit|kill|broker", r.path), r.path
-        if writes and re.search(r"order|risk|limit|kill", r.path):
-            pytest.fail(f"write route {r.path} looks like order/risk control")
+            assert not re.search(r"order|live|risk|limit|kill|broker|execution", r.path), r.path
+            assert r.endpoint.__module__ not in EXECUTION_MODULES
+        if writes and re.search(r"order|risk|limit|kill|execution|emergency", r.path):
+            if r.endpoint.__module__ not in EXECUTION_MODULES:
+                pytest.fail(f"write route {r.path} looks like order/risk control outside the execution module")
         if "/live" in r.path:
             assert r.endpoint.__name__ == "live_gate", r.path
 

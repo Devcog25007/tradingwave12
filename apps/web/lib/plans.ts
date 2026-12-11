@@ -5,7 +5,7 @@ import type { Currency, Feature, Interval, PlanInfo } from "./api";
 export const PLANS = catalogue.plans as PlanInfo[];
 export const FEATURE_LABELS = catalogue.features as Record<Feature, string>;
 export const GST_RATE = catalogue.gst_rate_pct / 100;
-export const FEATURE_ORDER: Feature[] = ["strategies", "backtests_per_day", "paper_deployments", "ai_requests_per_day", "broker_accounts"];
+export const FEATURE_ORDER: Feature[] = ["strategies", "backtests_per_day", "paper_deployments", "ai_requests_per_day", "broker_accounts", "live_deployments"];
 
 export const planName = (code: string | null | undefined) => PLANS.find((p) => p.code === code)?.name ?? code ?? "—";
 

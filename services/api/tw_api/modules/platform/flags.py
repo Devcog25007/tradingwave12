@@ -54,9 +54,12 @@ FLAGS: dict[str, FlagDef] = {f.key: f for f in (
             "subscriptions, renewals and invoices are unaffected.", True),
     FlagDef("paper.new_deployments", "New paper deployments", "Users can start new paper deployments. Running "
             "deployments keep running.", True),
-    FlagDef("live_trading", "Live order placement", "Order egress to brokers.", False,
-            locked_reason="Locked by LIVE_TRADING_ENABLED=false until the Phase 7 regulatory gate. No API route "
-                          "places orders."),
+    FlagDef("execution.sandbox", "Sandbox execution", "Users can create sandbox accounts, arm deployments and "
+            "send orders to the sandbox broker (no real broker is ever reached). Off answers 503; working sandbox "
+            "orders can still be cancelled.", True),
+    FlagDef("live_trading", "Live order placement", "Order egress to real brokers.", False,
+            locked_reason="Locked by LIVE_TRADING_ENABLED=false and the regulatory gate (pending legal review). Only "
+                          "the sandbox broker executes orders; every real-broker route answers 403."),
     FlagDef("marketplace", "Strategy marketplace", "Listings, creator payouts and strategy subscriptions.", False,
             locked_reason="Legal-gated (Phase 9): requires counsel sign-off on the marketplace model."),
 )}

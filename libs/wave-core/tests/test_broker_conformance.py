@@ -79,7 +79,22 @@ def angelone_harness() -> Harness:
                    egress_calls=lambda: sum(1 for c in fake.transport.calls if c.path.endswith(order_paths)))
 
 
-HARNESSES = {"mock": mock_harness, "angelone": angelone_harness}
+def sandbox_harness() -> Harness:
+    from wave_core.execution import SandboxBroker
+
+    b = SandboxBroker()
+    b.set_quote(SYM, PX)
+    b.set_quote("NSE:SBIN", Decimal("800"))
+
+    def postback(o: BrokerOrder) -> dict[str, Any]:
+        cur = b.get_order(o.broker_order_id)
+        return {"order_id": cur.broker_order_id, "client_order_id": cur.client_order_id, "status": cur.status.value,
+                "filled_qty": cur.filled_qty, "avg_price": str(cur.avg_price) if cur.avg_price is not None else None}
+
+    return Harness("sandbox", b, b.set_quote, postback, gated=False)
+
+
+HARNESSES = {"mock": mock_harness, "angelone": angelone_harness, "sandbox": sandbox_harness}
 
 
 @pytest.fixture(params=sorted(HARNESSES))

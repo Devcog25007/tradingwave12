@@ -125,6 +125,11 @@ def usage(db: Session, org_id: uuid.UUID, feature: str, now: datetime | None = N
     elif feature == "ai_requests_per_day":
         stmt = select(func.coalesce(func.sum(AiUsage.requests), 0)).where(
             AiUsage.org_id == org_id, AiUsage.day == now.astimezone(IST).date())
+    elif feature == "live_deployments":
+        from ..execution.models import LiveDeployment
+
+        stmt = select(func.count()).select_from(LiveDeployment).where(LiveDeployment.org_id == org_id,
+                                                                      LiveDeployment.status == "armed")
     elif feature == "broker_accounts":
         stmt = select(func.count()).select_from(BrokerAccount).where(BrokerAccount.org_id == org_id,
                                                                      BrokerAccount.status != "unlinked")
@@ -172,6 +177,7 @@ _HINT = {
     "paper_deployments": "stop a running paper deployment",
     "ai_requests_per_day": "the count resets at midnight IST",
     "broker_accounts": "unlink an account you no longer use",
+    "live_deployments": "disarm a deployment you are not using",
 }
 
 

@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   Activity, Bot, Building2, CandlestickChart, ChevronsLeft, CreditCard, FlaskConical, LayoutDashboard, LogOut, Menu,
-  PlugZap, ScrollText, Settings, Shield, SlidersHorizontal, Users, Wallet, Workflow, Wrench, X,
+  OctagonAlert, PlugZap, ScrollText, Settings, Shield, SlidersHorizontal, Users, Wallet, Workflow, Wrench, X, Zap,
 } from "lucide-react";
 import { Logo, LogoMark } from "./Logo";
 import { ThemeToggle } from "./ThemeToggle";
@@ -21,6 +21,7 @@ const appNav = [
     { href: "/app/strategies", label: "Strategies", icon: Workflow },
     { href: "/app/backtest", label: "Backtest", icon: FlaskConical },
     { href: "/app/paper", label: "Paper trading", icon: Wallet },
+    { href: "/app/live", label: "Live execution", icon: Zap },
   ] },
   { group: "Markets", items: [
     { href: "/app/terminal", label: "Terminal", icon: CandlestickChart },
@@ -41,6 +42,7 @@ const adminNav = [
   { group: "Platform", items: [
     { href: "/admin/config", label: "Brokers & APIs", icon: Wrench },
     { href: "/admin/flags", label: "Flags & settings", icon: SlidersHorizontal },
+    { href: "/admin/risk", label: "Risk & kill switch", icon: OctagonAlert },
     { href: "/admin/system", label: "System health", icon: Activity },
     { href: "/admin/audit", label: "Security & audit", icon: ScrollText },
   ] },
@@ -158,7 +160,7 @@ export function AppShell({ children, admin = false }: { children: React.ReactNod
           <div className="flex items-center gap-2 text-xs text-muted">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-1">
               <span className={cn("h-1.5 w-1.5 rounded-full", status === "offline" ? "bg-warn" : "bg-up")} aria-hidden />
-              {status === "offline" ? "Offline" : "Paper & research mode"}
+              {status === "offline" ? "Offline" : "Paper & sandbox mode"}
             </span>
             <span className="hidden items-center gap-1.5 rounded-full border border-warn/40 px-2.5 py-1 text-warn sm:inline-flex">Live trading locked</span>
           </div>
